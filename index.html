@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conselho de Patos · Fechamento 2026</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦆</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Permanent+Marker&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <!-- Desenho do pato, reaproveitado no oráculo, nos adesivos do mural e no bingo -->
+  <svg id="sprite" width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="pato" viewBox="0 0 300 300">
+      <ellipse cx="150" cy="276" rx="105" ry="12" fill="rgba(0,0,0,.12)"/>
+      <path d="M58 205 Q22 150 78 168 Z" fill="#FFCE2E"/>
+      <ellipse cx="150" cy="212" rx="108" ry="60" fill="#FFD23F"/>
+      <path d="M100 205 Q150 168 205 196 Q178 240 118 230 Z" fill="#F4B400"/>
+      <circle cx="190" cy="122" r="58" fill="#FFD23F"/>
+      <path d="M236 122 Q284 116 292 132 Q272 150 234 145 Z" fill="#FF8A1F"/>
+      <path d="M240 136 Q266 138 288 134" stroke="#D96A0B" stroke-width="3" fill="none"/>
+      <circle cx="205" cy="146" r="10" fill="#FF8FA3" opacity=".55"/>
+      <circle cx="214" cy="110" r="9" fill="#1d1d1d"/>
+      <circle cx="217" cy="106" r="3.2" fill="#fff"/>
+      <circle cx="214" cy="110" r="18" fill="rgba(255,255,255,.18)" stroke="#1d1d1d" stroke-width="5"/>
+      <path d="M196 106 L152 98" stroke="#1d1d1d" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="chapeu" viewBox="0 0 300 300">
+      <path d="M128 84 L214 70 L150 2 Z" fill="#6D28D9"/>
+      <ellipse cx="170" cy="80" rx="60" ry="12" fill="#4C1D95" transform="rotate(-8 170 80)"/>
+      <text x="160" y="52" font-size="20" fill="#FCD34D">★</text>
+      <text x="142" y="72" font-size="13" fill="#FCD34D">✦</text>
+      <text x="178" y="66" font-size="11" fill="#FCD34D">✦</text>
+    </symbol>
+  </svg>
+
+  <!-- Barra de menus -->
+  <header class="menubar">
+    <span class="logo" title="Conselho de Patos">Cp</span>
+    <nav class="menus" id="menus">
+      <button data-menu="arquivo">Arquivo</button>
+      <button data-menu="editar">Editar</button>
+      <button data-menu="layout">Layout</button>
+      <button data-menu="texto">Texto</button>
+      <button data-menu="objeto">Objeto</button>
+      <button data-menu="tabela">Tabela</button>
+      <button data-menu="exibir">Exibir</button>
+      <button data-menu="janela">Janela</button>
+      <button data-menu="ajuda">Ajuda</button>
+    </nav>
+    <div class="menubar-dir">
+      <span class="area-trabalho">Conselho de Patos ▾</span>
+    </div>
+    <div class="dropdown" id="dropdown" hidden></div>
+  </header>
+
+  <!-- Painel de controle -->
+  <div class="controlbar" id="controlbar">
+    <div class="ponto-ref" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    <div class="campos">
+      <label>X: <input id="cX" readonly value="0 mm"></label>
+      <label>Y: <input id="cY" readonly value="0 mm"></label>
+    </div>
+    <div class="campos">
+      <label>L: <input id="cL" readonly value="—"></label>
+      <label>A: <input id="cA" readonly value="—"></label>
+    </div>
+    <div class="campos">
+      <label title="Ângulo de rotação">∠ <input id="cRot" type="number" step="1" value="0" disabled> °</label>
+      <label title="Tamanho da fonte">T <input id="cTam" type="number" min="6" max="200" step="1" value="24" disabled> pt</label>
+    </div>
+    <div class="campos">
+      <label>Fonte
+        <select id="cFonte" disabled>
+          <option value="editorial">Fraunces (editorial)</option>
+          <option value="sans">Sem serifa</option>
+          <option value="marcador">Marcador</option>
+          <option value="maquina">Máquina de escrever</option>
+          <option value="comic">Comic Sans (cuidado)</option>
+        </select>
+      </label>
+    </div>
+    <div class="quackometro" title="Nível de quack da equipe">Quack-o-metro <span id="quacks">0</span></div>
+  </div>
+
+  <div class="workspace">
+    <!-- Ferramentas -->
+    <aside class="ferramentas" id="ferramentas" aria-label="Ferramentas">
+      <button data-ferramenta="selecao" class="ativo" title="Seleção (V)">
+        <svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 2 4 7-3 1-4-7-5 4z" fill="currentColor"/></svg>
+      </button>
+      <button data-ferramenta="texto" title="Texto (T): clique no mural para escrever">
+        <svg viewBox="0 0 24 24"><path d="M5 4h14v4h-2V6h-4v12h2v2H9v-2h2V6H7v2H5z" fill="currentColor"/></svg>
+      </button>
+      <button data-ferramenta="imagem" title="Moldura de imagem (F): coloca uma foto">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+      <button data-ferramenta="pato" title="Carimbo de pata (P)">
+        <svg viewBox="0 0 300 300"><use href="#pato"/></svg>
+      </button>
+      <hr>
+      <button data-ferramenta="mao" title="Mão (H): não faz nada, mas é reconfortante">
+        <svg viewBox="0 0 24 24"><path d="M8 11V5a1.5 1.5 0 013 0v5V4a1.5 1.5 0 013 0v6V5a1.5 1.5 0 013 0v9c0 4-3 7-7 7-3 0-5-2-6-4l-2-4a1.4 1.4 0 012.4-1.5L8 14z" fill="currentColor"/></svg>
+      </button>
+      <button data-ferramenta="zoom" title="Zoom (Z): a pata vê tudo">
+        <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.5"/></svg>
+      </button>
+      <div class="cores-ferramenta" title="Preenchimento e traçado"><span class="preench"></span><span class="traco"></span></div>
+    </aside>
+
+    <!-- Área dos documentos -->
+    <main class="docarea">
+      <div class="abas" id="abas" role="tablist">
+        <button role="tab" data-ir="capa">capa.indd @ 100%</button>
+        <button role="tab" data-ir="oraculo">oraculo.indd @ 100%</button>
+        <button role="tab" data-ir="quiz">quiz.indd @ 100%</button>
+        <button role="tab" data-ir="carteirinha">carteirinha.indd @ 100%</button>
+        <button role="tab" data-ir="mural">*mural.indd @ 100%</button>
+        <button role="tab" data-ir="bingo">bingo.indd @ 100%</button>
+      </div>
+
+      <div class="pasteboard" id="pasteboard">
+        <!-- CAPA -->
+        <section class="doc" data-doc="capa">
+          <div class="pagina livre capa">
+            <div class="capa-foto"><img src="img/conselho.jpg" alt="As quatro patas da equipe de design fazendo pose para uma selfie"></div>
+            <div class="capa-texto">
+              <p class="cartola">Fechamento 2026 · Equipe de Design</p>
+              <h1>O Conselho de Patos está reunido</h1>
+              <p class="linha-fina">Pauta da reunião: rir, comemorar e diagramar a vida com margens generosas.</p>
+              <ol class="pauta">
+                <li><button data-ir="oraculo">Consultar o oráculo</button><span>conselhos de diagramação de um pato que já viu de tudo</span></li>
+                <li><button data-ir="quiz">Fazer o quiz</button><span>descubra quem você é no Conselho de Patos</span></li>
+                <li><button data-ir="carteirinha">Tirar a carteirinha</button><span>monte a sua pata e baixe a carteirinha (tem versão honorária)</span></li>
+                <li><button data-ir="mural">Montar o mural</button><span>fotos e recados numa página de verdade</span></li>
+                <li><button data-ir="bingo">Jogar o bingo</button><span>frases clássicas de cliente e de gráfica</span></li>
+              </ol>
+            </div>
+            <span class="folio">1</span>
+          </div>
+        </section>
+
+        <!-- ORÁCULO -->
+        <section class="doc" data-doc="oraculo" hidden>
+          <div class="pagina livre oraculo">
+            <p class="cartola">Oráculo do Pato · consulta gratuita, sem prazo de entrega</p>
+            <h2>Pergunte ao pato</h2>
+            <div class="oraculo-corpo">
+              <button class="pato-oraculo" id="patoOraculo" aria-label="Consultar o pato">
+                <svg viewBox="0 0 300 300"><use href="#pato"/><use href="#chapeu"/></svg>
+                <span class="dica-clique">clique no pato</span>
+              </button>
+              <div class="moldura-texto balao" id="balao" aria-live="polite">
+                <p class="conselho" id="conselho">Concentre-se no seu arquivo mais problemático e clique no pato.</p>
+                <p class="conselho-num" id="conselhoNum">Conselho nº — de —</p>
+              </div>
+            </div>
+            <div class="acoes">
+              <button class="botao" id="btnConsultar">Consultar o oráculo</button>
+              <button class="botao secundario" id="btnCopiarConselho">Copiar para mandar no grupo</button>
+            </div>
+            <span class="folio">2</span>
+          </div>
+        </section>
+
+        <!-- QUIZ -->
+        <section class="doc" data-doc="quiz" hidden>
+          <div class="pagina livre quiz">
+            <p class="cartola">Quiz oficial do Conselho · 7 perguntas, nenhuma prova de cor</p>
+            <h2>Quem é você no Conselho de Patos?</h2>
+            <div id="quizArea"></div>
+            <span class="folio">3</span>
+          </div>
+        </section>
+
+        <!-- CARTEIRINHA -->
+        <section class="doc" data-doc="carteirinha" hidden>
+          <div class="pagina livre carteirinha">
+            <p class="cartola">Secretaria do Conselho · emissão na hora, sem fila</p>
+            <h2>Carteirinha do Conselho</h2>
+            <div class="cart-corpo">
+              <form class="cart-form" id="cartForm" autocomplete="off">
+                <div class="cart-tipo" role="tablist" aria-label="Tipo de carteirinha">
+                  <button type="button" role="tab" data-tipo="equipe">Integrante da equipe</button>
+                  <button type="button" role="tab" data-tipo="honoraria">Membro honorário</button>
+                </div>
+                <p class="cart-explica" id="cartExplica"></p>
+                <label class="cart-campo">Nome
+                  <input id="cartNome" maxlength="40" placeholder="Como você quer aparecer">
+                </label>
+                <label class="cart-campo" id="campoCargo">Cargo
+                  <select id="cartCargo"></select>
+                </label>
+                <div id="camposHonoraria" hidden>
+                  <fieldset class="cart-grupo">
+                    <legend>Tratamento</legend>
+                    <button type="button" class="chip" data-tratamento="pata">Pata honorária</button>
+                    <button type="button" class="chip" data-tratamento="pato">Pato honorário</button>
+                  </fieldset>
+                  <label class="cart-campo">Descrição
+                    <input id="cartDescricao" maxlength="50" placeholder="Ex.: Aprova o layout na primeira prova">
+                  </label>
+                </div>
+                <div id="cartFoto"></div>
+                <div id="cartOpcoes"></div>
+              </form>
+              <div class="cart-previa">
+                <div class="cart-svg" id="cartPrevia"></div>
+                <div class="acoes">
+                  <button class="botao" id="btnBaixarCart">Baixar carteirinha (PNG)</button>
+                  <button class="botao secundario" id="btnSortearCart">Sortear visual</button>
+                  <button class="botao secundario" id="btnNovaHonoraria" hidden>Fazer outra honorária</button>
+                </div>
+              </div>
+            </div>
+            <span class="folio">4</span>
+          </div>
+        </section>
+
+        <!-- MURAL -->
+        <section class="doc" data-doc="mural" hidden>
+          <div class="mural-barra">
+            <button class="botao pequeno" data-acao="texto">+ Texto</button>
+            <button class="botao pequeno" data-acao="imagem">+ Foto</button>
+            <button class="botao pequeno" data-acao="pato">+ Pata</button>
+            <span class="sep"></span>
+            <button class="botao pequeno secundario" data-acao="nova-pagina">+ Página</button>
+            <button class="botao pequeno secundario" data-acao="excluir-pagina">Excluir página</button>
+            <span class="sep"></span>
+            <button class="botao pequeno secundario" data-acao="pdf">Exportar PDF</button>
+            <button class="botao pequeno secundario" data-acao="empacotar">Empacotar</button>
+            <button class="botao pequeno secundario" data-acao="abrir">Abrir…</button>
+          </div>
+          <div class="pagina mural" id="muralPagina" tabindex="-1"></div>
+          <p class="mural-ajuda">Duplo clique num texto para editar. Arraste para mover, puxe o quadradinho do canto para redimensionar, Delete apaga, Ctrl+Z desfaz. Tudo fica salvo neste navegador; use <b>Empacotar</b> para levar o mural para outro computador.</p>
+          <input type="file" id="inputFoto" accept="image/*" multiple hidden>
+          <input type="file" id="inputAbrir" accept=".json,application/json" hidden>
+        </section>
+
+        <!-- BINGO -->
+        <section class="doc" data-doc="bingo" hidden>
+          <div class="pagina livre bingo">
+            <p class="cartola">Bingo da diagramação · marque o que já aconteceu com você</p>
+            <h2>Bingo do Conselho</h2>
+            <div class="bingo-grade" id="bingoGrade"></div>
+            <div class="acoes">
+              <button class="botao" id="btnNovaCartela">Nova cartela</button>
+              <span class="bingo-status" id="bingoStatus">Complete uma linha, coluna ou diagonal.</span>
+            </div>
+            <span class="folio">6</span>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Painéis -->
+    <aside class="paineis" id="paineis">
+      <details open class="painel">
+        <summary>Páginas</summary>
+        <div class="lista-paginas" id="listaPaginas">
+          <button data-ir="capa"><span class="miniatura m-capa"></span>Capa</button>
+          <button data-ir="oraculo"><span class="miniatura m-oraculo"></span>Oráculo</button>
+          <button data-ir="quiz"><span class="miniatura m-quiz"></span>Quiz</button>
+          <button data-ir="carteirinha"><span class="miniatura m-carteirinha"></span>Carteirinha</button>
+          <button data-ir="mural"><span class="miniatura m-mural"></span>Mural</button>
+          <button data-ir="bingo"><span class="miniatura m-bingo"></span>Bingo</button>
+        </div>
+      </details>
+      <details open class="painel">
+        <summary>Camadas</summary>
+        <ul class="camadas">
+          <li><button data-camada="guias" class="olho on" title="Mostrar ou ocultar">👁</button><i style="background:#ff36c7"></i>Guias</li>
+          <li><button data-camada="patos" class="olho on" title="Mostrar ou ocultar">👁</button><i style="background:#f4b400"></i>Patas</li>
+          <li><button class="olho on" disabled>👁</button><i style="background:#2d9bf0"></i>Fofoca <small>(bloqueada)</small></li>
+        </ul>
+      </details>
+      <details open class="painel">
+        <summary>Amostras</summary>
+        <div class="amostras" id="amostras">
+          <button data-cor="#1a1a1a" title="Preto"><i style="background:#1a1a1a"></i>Preto</button>
+          <button data-cor="#ffffff" title="Papel"><i style="background:#fff"></i>Papel</button>
+          <button data-cor="#f4b400" title="Amarelo Pata"><i style="background:#f4b400"></i>Amarelo Pata</button>
+          <button data-cor="#ff8a1f" title="Laranja Bico"><i style="background:#ff8a1f"></i>Laranja Bico</button>
+          <button data-cor="#e8358f" title="Rosa Conselho"><i style="background:#e8358f"></i>Rosa Conselho</button>
+          <button data-cor="#6d28d9" title="Roxo Oráculo"><i style="background:#6d28d9"></i>Roxo Oráculo</button>
+          <button data-cor="#0e7490" title="Azul Lago"><i style="background:#0e7490"></i>Azul Lago</button>
+        </div>
+        <p class="painel-dica">Com um texto do mural selecionado: clique para a cor da letra, Shift+clique para o fundo.</p>
+      </details>
+      <details open class="painel">
+        <summary>Pré-comprovação</summary>
+        <ul class="preflight-lista" id="preflightLista"></ul>
+      </details>
+    </aside>
+  </div>
+
+  <!-- Barra de status -->
+  <footer class="statusbar">
+    <span class="zoom">100%</span>
+    <span class="nav-pagina">
+      <button id="pagAnt" aria-label="Página anterior">◀</button>
+      <span id="pagAtual">1</span>
+      <button id="pagProx" aria-label="Próxima página">▶</button>
+    </span>
+    <span class="status-preflight" id="statusPreflight"><i></i><span>Nenhum erro</span></span>
+    <span class="status-dir">[Básico] (trabalho) · Conselho de Patos</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <div class="festa" id="festa" aria-hidden="true"></div>
+  <div id="impressao" aria-hidden="true"></div>
+
+  <script src="logica.js"></script>
+  <script src="carteirinha.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
